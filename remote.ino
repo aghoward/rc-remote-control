@@ -22,6 +22,9 @@
 Joystick left_stick {LEFT_X, LEFT_Y};
 Joystick right_stick {RIGHT_X, RIGHT_Y};
 
+volatile bool left_clicked;
+volatile bool right_clicked;
+
 void blink_led(int count = 3);
 void configure_joystick(Joystick& stick, const int led);
 
@@ -39,7 +42,7 @@ void left_button_clicked()
     if (left_stick.is_configuring())
         left_stick.toggle_configuring();
     else
-        left_stick.set_clicked(true);
+        left_clicked = true;
 }
 
 void right_button_clicked()
@@ -47,7 +50,7 @@ void right_button_clicked()
     if (right_stick.is_configuring())
         right_stick.toggle_configuring();
     else
-        right_stick.set_clicked(true);
+        right_clicked = true;
 }
 
 void setup()
@@ -93,6 +96,9 @@ void configure_joystick(Joystick& stick, const int led)
 
 void loop()
 {
+    left_stick.set_clicked(left_clicked);
+    right_stick.set_clicked(right_clicked);
+
     auto packet = RadioPacket {
         .left_x = left_stick.read_x(),
         .left_y = left_stick.read_y(),
@@ -105,7 +111,9 @@ void loop()
     packet.checksum = (calculate_checksum(packet) ^ 0xFFFF) + 1;
     write_packet(packet);
 
-    left_stick.set_clicked(false);
-    right_stick.set_clicked(false);
-    delay(25);
+    if (left_clicked)
+        left_clicked = false;
+    if (right_clicked)
+        right_clicked = false;
+    delay(10);
 }
