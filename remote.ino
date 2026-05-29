@@ -96,12 +96,13 @@ void loop()
     auto packet = RadioPacket {
         .left_x = left_stick.read_x(),
         .left_y = left_stick.read_y(),
-        .left_clicked = left_stick.clicked(),
         .right_x = right_stick.read_x(),
         .right_y = right_stick.read_y(),
+        .left_clicked = left_stick.clicked(),
         .right_clicked = right_stick.clicked(),
+        .reserved = 0u,
     };
-    packet.checksum = calculate_checksum(packet);
+    packet.checksum = (calculate_checksum(packet) ^ 0xFFFF) + 1;
     write_packet(packet);
 
     left_stick.set_clicked(false);
