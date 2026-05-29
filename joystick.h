@@ -2,7 +2,12 @@
 
 #include <Arduino.h>
 
-#define MAX_VALUE 255
+#define MAX_VALUE 128
+#define MIN_VALUE 0
+#define OFF_VALUE 90
+#define DEADZONE_THRESHOLD 15
+#define DEADZONE_LOWER (OFF_VALUE - DEADZONE_THRESHOLD)
+#define DEADZONE_UPPER (OFF_VALUE + DEADZONE_THRESHOLD)
 
 struct JoystickConfig
 {

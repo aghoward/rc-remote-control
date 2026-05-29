@@ -28,20 +28,24 @@ void Joystick::configure()
             _config.highest_y = y;
     }
     delay(100);
-    _config.x_offset = map(analogRead(_x_axis), _config.lowest_x, _config.highest_x, -MAX_VALUE, MAX_VALUE);
-    _config.y_offset = map(analogRead(_y_axis), _config.lowest_y, _config.highest_y, -MAX_VALUE, MAX_VALUE);
+    _config.x_offset = analogRead(_x_axis);
+    _config.y_offset = analogRead(_y_axis);
 }
     
 int16_t Joystick::read_x() const
 {
-    auto x = map(analogRead(_x_axis), _config.lowest_x, _config.highest_x, -MAX_VALUE - _config.x_offset, MAX_VALUE + _config.x_offset);
-    return x + ((x < 0) ? _config.x_offset : -_config.x_offset);
+    auto x = map(analogRead(_x_axis) - _config.x_offset, _config.lowest_x, _config.highest_x, MIN_VALUE, MAX_VALUE);
+    if (x < DEADZONE_UPPER && x > DEADZONE_LOWER)
+        x = OFF_VALUE;
+    return x;
 }
 
 int16_t Joystick::read_y() const
 {
-    auto y = map(analogRead(_y_axis), _config.lowest_y, _config.highest_y, -MAX_VALUE - _config.y_offset, MAX_VALUE + _config.y_offset);
-    return y + ((y < 0) ? _config.y_offset : -_config.y_offset);
+    auto y = map(analogRead(_y_axis) - config.y_offset, _config.lowest_y, _config.highest_y, MIN_VALUE, MAX_VALUE);
+    if (y < DEADZONE_UPPER && y > DEADZONE_LOWER)
+        y = OFF_VALUE;
+    return y;
 }
 
 void Joystick::set_clicked(bool state)

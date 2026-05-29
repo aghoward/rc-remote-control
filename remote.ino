@@ -115,5 +115,5 @@ void loop()
         left_clicked = false;
     if (right_clicked)
         right_clicked = false;
-    delay(10);
+    delay(20);
 }
